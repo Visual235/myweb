@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <title>BlackCityFKmeres</title>
+  <style>
+    body {
+      background-color: #0d0d0d;
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 3em;
+      background: linear-gradient(270deg, #ff005a, #ff7300, #fffb00, #00ff6a, #00f6ff, #005aff, #b200ff, #ff00ea);
+      background-size: 1600% 1600%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbow 12s linear infinite;
+      margin-bottom: 20px;
+    }
+    @keyframes rainbow {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+    .frakcio-item {
+      background: #1a1a1a;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(255, 0, 128, 0.3);
+      margin: 10px 0;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 600px;
+      transition: background 0.3s;
+    }
+    .frakcio-item:hover {
+      background: #262626;
+    }
+    .frakcio-item label {
+      flex: 1;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .frakcio-item input[type="number"] {
+      width: 60px;
+      padding: 6px;
+      border-radius: 6px;
+      border: none;
+      background: #333;
+      color: white;
+      text-align: center;
+      margin-right: 10px;
+    }
+    .frakcio-item select {
+      padding: 6px;
+      border-radius: 6px;
+      border: none;
+      background: #333;
+      color: white;
+    }
+    .frakcio-item select.option-elveheto {
+      background-color: #440000;
+    }
+    .frakcio-item select.option-kiadva {
+      background-color: #003300;
+    }
+    .frakcio-item select.option-nincskiadva {
+      background-color: #555555;
+      color: #ccc;
+    }
+    button {
+      padding: 12px 30px;
+      font-size: 18px;
+      font-weight: bold;
+      color: white;
+      background: linear-gradient(90deg, #ff0066, #ff6600);
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(255, 0, 102, 0.5);
+      margin: 20px;
+      transition: all 0.3s ease;
+    }
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 25px rgba(255, 0, 102, 0.7);
+    }
+    .section-title {
+      font-size: 1.5em;
+      margin-top: 20px;
+      margin-bottom: 10px;
+      color: #ff66cc;
+    }
+    #username-modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      flex-direction: column;
+    }
+    #username-modal input {
+      padding: 12px;
+      font-size: 18px;
+      margin-bottom: 20px;
+      width: 300px;
+      border-radius: 10px;
+      border: none;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div id="username-modal">
+  <input type="text" id="username" placeholder="Add meg a neved..." />
+  <button onclick="startApp()">Belépés</button>
+</div>
+
+<h1>BC Frakció Aktivitás</h1>
+
+<div id="top3-container" class="section-title">Frakcio Aktivitás Nyertesei</div>
+
+<button onclick="frissit()">Erdemény Mutatása</button>
+
+<div id="frakcio-lista">
+  <div class="section-title">Frakciók</div>
+</div>
+
+<script>
+  const frakciok = [
+    "1212 - piekarz", "1441 Club - lostmc", "999 - killenc", "Amerikai Állam - gov", "Apraja falva - peakybb",
+    "Ballas - ngz", "Baltajia - alkaidaoff", "Black Mamba - orosz", "Born Free - balen", "Boy’s Gang - pbgang",
+    "Bratva - szeged", "CEO - soa", "Cimino Family - corleone", "Crs - groove", "Cronos - cronos",
+    "Család Apák - bratva", "C.S.O - fbi", "Erventer La Cartello - depapel", "Exile - lkings",
+    "Famiglia D'Ombra - crips", "F.E.A - atf", "F.I.B - fbiuj", "F.T.A - irs", "GYM Mechanic - exotic",
+    "Granza - camorra1", "Kept - taxi", "LSPD - detective", "Los Diablos Creew - boonkgang",
+    "Los Reyes de la Calle - vagoos", "Malao Branta - farm", "Mcquens - dd", "Mocros - remmo",
+    "N.D.A - police", "N.D.U - guardarmy", "N.M.S - uss", "Norte del Valle Cartel - russian", "Nostra - ujfrakcio",
+    "NO FACE - ms", "N.S.I - navi", "Peaky Blinders - khc", "Redblood - bloods", "Rebels of Bombers - doa",
+    "Royal V - kingsman", "Salieri's Bar - saliers", "Samurai - uwu", "Section 94 - conte", "Skeletons - pollos",
+    "Sinister Souls - ssouls", "SummerHouse - gym", "Sweepers - pearlsillegal", "S.N.S.S - servicess",
+    "Syndicate - kingston", "T.A.C.T - usms", "The Lost MC - thelost", "The Reapers - reapers",
+    "White Error - asian", "Zyro - mob"
+  ];
+
+
+  const webhookLoginURL = 'https://discord.com/api/webhooks/1400976918966304953/HG3Nwg8TFFaRFmjP-XWX7z_OXcWA-4t4v5Uw9f2e3EeR5XVQmDDDIL5RkpQ5aQwqW4yw';
+  const webhookMeresURL = 'https://discord.com/api/webhooks/1400941240945479792/KIC9hGthlzlQJexrwBgljCC951h5OFwfKQFemE3m1Sr7lpJlU_qHMNQtPV9S7mUFEZKJ';
+
+  let username = "";
+
+  function startApp() {
+    const input = document.getElementById('username');
+    if (input.value.trim() === "") {
+      alert("Egy Nevet Adj Meg!.");
+      return;
+    }
+    username = input.value.trim();
+    document.getElementById('username-modal').style.display = 'none';
+
+   
+    const loginPayload = {
+      content: `👤 **Belépett:** ${username}`
+    };
+    fetch(webhookLoginURL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(loginPayload)
+    });
+  }
+
+  function createFrakcioItem(name) {
+    const container = document.createElement('div');
+    container.className = 'frakcio-item';
+
+    const label = document.createElement('label');
+    label.textContent = name;
+    container.appendChild(label);
+
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = 0;
+    input.value = 0;
+    input.dataset.name = name;
+    container.appendChild(input);
+
+    const select = document.createElement('select');
+    select.dataset.name = name;
+
+    const opt1 = document.createElement('option');
+    opt1.value = 'kiadva';
+    opt1.textContent = '✅Kiadva';
+    opt1.className = 'option-kiadva';
+
+    const opt2 = document.createElement('option');
+    opt2.value = 'elveheto';
+    opt2.textContent = '🔨Elvehető';
+    opt2.className = 'option-elveheto';
+    opt2.className = 'option-elveheto';
+
+    const opt3 = document.createElement('option');
+    opt3.value = 'nincs_kiadva';
+    opt3.textContent = '❌Nincs kiadva';
+    opt3.className = 'option-Nincskiadva';
+
+    select.appendChild(opt1);
+    select.appendChild(opt2);
+    select.appendChild(opt3);
+    container.appendChild(select);
+
+    return container;
+  }
+
+  const frakcioLista = document.getElementById('frakcio-lista');
+  frakciok.forEach(frakcio => {
+    frakcioLista.appendChild(createFrakcioItem(frakcio));
+  });
+
+  function frissit() {
+    const allItems = document.querySelectorAll('.frakcio-item');
+    let frakcioData = [];
+
+    allItems.forEach(item => {
+      const nev = item.querySelector('label').textContent;
+      const aktiv = parseInt(item.querySelector('input').value);
+      const status = item.querySelector('select').value;
+      frakcioData.push({ nev, aktiv: isNaN(aktiv) ? 0 : aktiv, status });
+    });
+
+    const top3 = [...frakcioData].sort((a, b) => b.aktiv - a.aktiv).slice(0, 3);
+    const kiadott = frakcioData.filter(f => f.status === 'kiadva');
+    const elveheto = frakcioData.filter(f => f.status === 'elveheto');
+    const nincskiadva = frakcioData.filter(f => f.status === 'nincs_kiadva');
+
+    document.getElementById('top3-container').innerHTML = top3.map((f, i) => `Top ${i+1}: ${f.nev} — Aktív tagok: ${f.aktiv}`).join('<br>');
+
+    const tartalom = {
+      content: `📋 Aktivitás Mérés Eredménye — Mérte: **${username}**`,
+      embeds: [
+        {
+          title: "🏆 Top 3 Frakció",
+          description: top3.map((f, i) => `${i+1}. ${f.nev} — Aktív tagok: ${f.aktiv}`).join('\n'),
+          color: 0xff00ff
+        },
+        {
+          title: "✅ Kiadott Frakciók",
+          description: kiadott.map(f => `${f.nev} — Aktív tagok: ${f.aktiv}`).join('\n') || 'Nincs kiadott frakció.',
+          color: 0x00ff99
+        },
+        {
+          title: "❌ Elvehető Frakciók",
+          description: elveheto.map(f => `${f.nev} — Aktív tagok: ${f.aktiv}`).join('\n') || 'Nincs elvehető frakció.',
+          color: 0xff3333
+        },
+        {
+          title: "⚠️ Nincs kiadva",
+          description: nincskiadva.map(f => `${f.nev} — Aktív tagok: ${f.aktiv}`).join('\n') || 'Nincs ilyen frakció.',
+          color: 0x888888
+        }
+      ]
+    };
+
+    fetch(webhookMeresURL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(tartalom)
+    }).then(() => alert("📤 Discordon Több Info!"));
+  }
+</script>
+</body>
+</html>
